@@ -1,19 +1,24 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Product, ApiResponse } from '@/types/product';
+import { Product, Category, ApiResponse } from '@/types/product';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
 
+const emptyForm = {
+  nombre: '',
+  precio: '',
+  descripcion: '',
+  CategoryId: '',
+  ImageUrl: '',
+};
+
 export default function AdminPage() {
   const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState({
-    nombre: '',
-    precio: '',
-    descripcion: '',
-  });
+  const [formData, setFormData] = useState(emptyForm);
 
   const fetchProducts = async () => {
     try {
@@ -27,8 +32,19 @@ export default function AdminPage() {
     }
   };
 
+  const fetchCategories = async () => {
+    try {
+      const res = await fetch(`${API_URL}/categories`, { cache: 'no-store' });
+      const json: ApiResponse<Category[]> = await res.json();
+      setCategories(json.data);
+    } catch (error) {
+      console.error('Error al cargar categorías:', error);
+    }
+  };
+
   useEffect(() => {
     fetchProducts();
+    fetchCategories();
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -38,6 +54,8 @@ export default function AdminPage() {
       nombre: formData.nombre,
       precio: parseFloat(formData.precio),
       descripcion: formData.descripcion || undefined,
+      CategoryId: formData.CategoryId ? Number(formData.CategoryId) : null,
+      ImageUrl: formData.ImageUrl || null,
     };
 
     const url = editingId
@@ -71,6 +89,8 @@ export default function AdminPage() {
       nombre: product.nombre,
       precio: String(product.precio),
       descripcion: product.descripcion || '',
+      CategoryId: product.CategoryId ? String(product.CategoryId) : '',
+      ImageUrl: product.ImageUrl || '',
     });
   };
 
@@ -87,7 +107,7 @@ export default function AdminPage() {
 
   const handleCancel = () => {
     setEditingId(null);
-    setFormData({ nombre: '', precio: '', descripcion: '' });
+    setFormData(emptyForm);
   };
 
   if (loading) {
@@ -97,6 +117,9 @@ export default function AdminPage() {
       </div>
     );
   }
+
+  const inputClass =
+    'w-full border border-gray-300 rounded-md px-3 py-2 text-gray-900 bg-white';
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -124,7 +147,7 @@ export default function AdminPage() {
               onChange={(e) =>
                 setFormData({ ...formData, nombre: e.target.value })
               }
-              className="w-full border border-gray-300 rounded-md px-3 py-2 text-gray-900"
+              className={inputClass}
             />
           </div>
 
@@ -140,7 +163,42 @@ export default function AdminPage() {
               onChange={(e) =>
                 setFormData({ ...formData, precio: e.target.value })
               }
-              className="w-full border border-gray-300 rounded-md px-3 py-2 text-gray-900"
+              className={inputClass}
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Categoría
+            </label>
+            <select
+              value={formData.CategoryId}
+              onChange={(e) =>
+                setFormData({ ...formData, CategoryId: e.target.value })
+              }
+              className={inputClass}
+            >
+              <option value="">Sin categoría</option>
+              {categories.map((cat) => (
+                <option key={cat.id} value={cat.id}>
+                  {cat.nombre}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              URL de la imagen
+            </label>
+            <input
+              type="url"
+              placeholder="https://..."
+              value={formData.ImageUrl}
+              onChange={(e) =>
+                setFormData({ ...formData, ImageUrl: e.target.value })
+              }
+              className={inputClass}
             />
           </div>
         </div>
@@ -155,7 +213,7 @@ export default function AdminPage() {
             onChange={(e) =>
               setFormData({ ...formData, descripcion: e.target.value })
             }
-            className="w-full border border-gray-300 rounded-md px-3 py-2 text-gray-900"
+            className={inputClass}
           />
         </div>
 
@@ -186,6 +244,9 @@ export default function AdminPage() {
                 Nombre
               </th>
               <th className="text-left px-6 py-3 text-sm font-semibold text-gray-700">
+                Categoría
+              </th>
+              <th className="text-left px-6 py-3 text-sm font-semibold text-gray-700">
                 Precio
               </th>
               <th className="text-left px-6 py-3 text-sm font-semibold text-gray-700">
@@ -197,6 +258,9 @@ export default function AdminPage() {
             {products.map((product) => (
               <tr key={product.id}>
                 <td className="px-6 py-4 text-gray-900">{product.nombre}</td>
+                <td className="px-6 py-4 text-gray-600">
+                  {product.category?.nombre || '—'}
+                </td>
                 <td className="px-6 py-4 text-gray-900">
                   S/ {Number(product.precio).toFixed(2)}
                 </td>
