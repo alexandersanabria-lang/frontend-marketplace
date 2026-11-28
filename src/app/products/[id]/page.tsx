@@ -37,20 +37,39 @@ export default async function ProductPage({
         ← Volver a productos
       </Link>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
-        <h1 className="text-3xl font-bold text-gray-900">{product.nombre}</h1>
-        <p className="text-2xl font-bold text-blue-600 mt-4">
-          S/ {Number(product.precio).toFixed(2)}
-        </p>
+      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+        {product.ImageUrl && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={product.ImageUrl}
+            alt={product.nombre}
+            className="w-full h-72 object-cover"
+          />
+        )}
+        <div className="p-8">
+          {product.category && (
+            <span className="text-xs font-medium text-blue-600 bg-blue-50 px-2 py-1 rounded">
+              {product.category.nombre}
+            </span>
+          )}
+          <h1 className="text-3xl font-bold text-gray-900 mt-3">
+            {product.nombre}
+          </h1>
+          <p className="text-2xl font-bold text-blue-600 mt-4">
+            S/ {Number(product.precio).toFixed(2)}
+          </p>
 
-        <h2 className="text-lg font-semibold text-gray-900 mt-6">Descripción</h2>
-        <p className="text-gray-600 mt-2">
-          {product.descripcion || 'Sin descripción'}
-        </p>
+          <h2 className="text-lg font-semibold text-gray-900 mt-6">
+            Descripción
+          </h2>
+          <p className="text-gray-600 mt-2">
+            {product.descripcion || 'Sin descripción'}
+          </p>
 
-        <p className="text-sm text-gray-400 mt-6">
-          ID del producto: {product.id}
-        </p>
+          <p className="text-sm text-gray-400 mt-6">
+            ID del producto: {product.id}
+          </p>
+        </div>
       </div>
     </div>
   );
