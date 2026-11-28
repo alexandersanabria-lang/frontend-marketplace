@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { Product, Category, ApiResponse } from '@/types/product';
+import { getToken } from '@/lib/auth';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
 
@@ -66,7 +67,10 @@ export default function AdminPage() {
     try {
       const res = await fetch(url, {
         method,
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${getToken()}`,
+        },
         body: JSON.stringify(body),
       });
       const json = await res.json();
@@ -98,7 +102,15 @@ export default function AdminPage() {
     if (!confirm('¿Estás seguro?')) return;
 
     try {
-      await fetch(`${API_URL}/products/${id}`, { method: 'DELETE' });
+      const res = await fetch(`${API_URL}/products/${id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${getToken()}` },
+      });
+      if (!res.ok) {
+        const json = await res.json();
+        alert(json.message || 'Error al eliminar el producto');
+        return;
+      }
       fetchProducts();
     } catch (error) {
       console.error('Error al eliminar:', error);
